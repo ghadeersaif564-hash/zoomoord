@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر زمردة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink-50: #fff1f5;
+      --pink-100: #ffe4ec;
+      --pink-200: #fecdd8;
+      --pink-500: #ec4899;
+      --pink-600: #db2777;
+      --pink-700: #be185d;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --shadow: 0 8px 24px rgba(219, 39, 119, 0.12);
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--pink-50) 0%, #ffffff 45%);
+      color: var(--text);
+      padding-bottom: 90px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--pink-600), var(--pink-500));
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    header h1 { margin: 0; font-size: 1.7rem; font-weight: 800; }
+    header p { margin: 4px 0 0; font-size: 0.95rem; opacity: 0.95; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 14px; }
+
+    .cats {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 4px 14px;
+      scrollbar-width: none;
+    }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      border: 1.5px solid var(--pink-200);
+      background: #fff;
+      color: var(--pink-700);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .cat-btn.active {
+      background: var(--pink-600);
+      color: #fff;
+      border-color: var(--pink-600);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      border: 1px solid var(--pink-100);
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: var(--pink-50);
+    }
+    .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .card-cat { font-size: 0.75rem; color: var(--pink-600); font-weight: 700; }
+    .card-title { font-size: 1rem; font-weight: 700; margin: 0; }
+    .card-desc { font-size: 0.82rem; color: var(--muted); margin: 0; flex: 1; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 6px;
+    }
+    .price { font-weight: 800; color: var(--pink-700); font-size: 0.98rem; }
+    .add-btn {
+      background: var(--pink-600);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .add-btn:active { transform: scale(0.96); }
+
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+      font-weight: 600;
+    }
+
+    .cart-fab {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--pink-700);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(190, 24, 93, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 50;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--pink-100);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.2rem; color: var(--pink-700); }
+    .close-btn {
+      background: var(--pink-50);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      color: var(--pink-700);
+      cursor: pointer;
+    }
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      gap: 10px;
+    }
+    .qty-box { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--pink-200);
+      background: var(--pink-50);
+      color: var(--pink-700);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 16px 0;
+      color: var(--pink-700);
+    }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--pink-200);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .wa-btn {
+      width: 100%;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="storeName">متجر زمردة</h1>
+    <p id="storeDesc">أهلاً بكم في متجر زمردة — اطلب الآن عبر الواتساب</p>
+  </header>
+
+  <main class="container">
+    <div class="cats" id="catsContainer"></div>
+    <div class="grid" id="productsGrid">
+      <div class="empty">جاري تحميل المنتجات...</div>
+    </div>
+  </main>
+
+  <button class="cart-fab" id="openCartBtn">
+    <span>🛒 السلة</span>
+    <span id="cartCount">(0)</span>
+    <span id="cartMiniTotal">0.000 ر.ع</span>
+  </button>
+
+  <div class="modal-bg" id="cartModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>سلة المشتريات</h2>
+        <button class="close-btn" id="closeCartBtn">×</button>
+      </div>
+      <div id="cartItems"></div>
+      <div class="total-row">
+        <span>الإجمالي:</span>
+        <span id="cartTotal">0.000 ر.ع</span>
+      </div>
+      <input type="text" id="custName" class="input" placeholder="الاسم الكريم" />
+      <input type="text" id="custAddress" class="input" placeholder="الولاية / المنطقة / ملاحظات الطلب" />
+      <button class="wa-btn" id="sendOrderBtn">إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdoApKZCKQrxe0E_hZFN_LF1OyFzxP8AU",
+      authDomain: "zumuruda-store.firebaseapp.com",
+      projectId: "zumuruda-store",
+      storageBucket: "zumuruda-store.firebasestorage.app",
+      messagingSenderId: "349929658620",
+      appId: "1:349929658620:web:52dada8309c442be709f79",
+      measurementId: "G-WHC9D4NS0T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let settings = {
+      storeName: "متجر زمردة",
+      storeDesc: "أهلاً بكم في متجر زمردة — اطلب الآن عبر الواتساب",
+      whatsapp: "96800000000",
+      catalogs: [
+        "كتالوج 1", "كتالوج 2", "كتالوج 3", "كتالوج 4", "كتالوج 5",
+        "كتالوج 6", "كتالوج 7", "كتالوج 8", "كتالوج 9", "كتالوج 10"
+      ]
+    };
+
+    let products = [];
+    let selectedCat = "all";
+    let cart = JSON.parse(localStorage.getItem("zumuruda_cart") || "[]");
+
+    onSnapshot(doc(db, "settings", "store"), (snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (data.storeName) settings.storeName = data.storeName;
+        if (data.storeDesc) settings.storeDesc = data.storeDesc;
+        if (data.whatsapp) settings.whatsapp = data.whatsapp;
+        if (Array.isArray(data.catalogs) && data.catalogs.length) settings.catalogs = data.catalogs;
+        document.getElementById("storeName").textContent = settings.storeName;
+        document.getElementById("storeDesc").textContent = settings.storeDesc;
+        document.title = settings.storeName;
+        renderCats();
+        renderProducts();
+      }
+    });
+
+    onSnapshot(collection(db, "products"), (snap) => {
+      products = [];
+      snap.forEach((d) => products.push({ id: d.id, ...d.data() }));
+      renderProducts();
+    });
+
+    function renderCats() {
+      const box = document.getElementById("catsContainer");
+      let html = `<button class="cat-btn ${selectedCat === 'all' ? 'active' : ''}" data-cat="all">الكل</button>`;
+      settings.catalogs.forEach((name, idx) => {
+        const key = String(idx + 1);
+        html += `<button class="cat-btn ${selectedCat === key ? 'active' : ''}" data-cat="${key}">${name}</button>`;
+      });
+      box.innerHTML = html;
+      box.querySelectorAll(".cat-btn").forEach((btn) => {
+        btn.onclick = () => {
+          selectedCat = btn.dataset.cat;
+          renderCats();
+          renderProducts();
+        };
+      });
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productsGrid");
+      const filtered = selectedCat === "all"
+        ? products
+        : products.filter((p) => String(p.catalog) === selectedCat);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty">لا توجد منتجات في هذا القسم حالياً.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => {
+        const catName = settings.catalogs[(Number(p.catalog) || 1) - 1] || `كتالوج ${p.catalog}`;
+        const imgSrc = p.image || "https://via.placeholder.com/400x300/ffe4ec/be185d?text=Zumuruda";
+        return `
+          <div class="card">
+            <img src="${imgSrc}" alt="${p.name || ''}" loading="lazy" />
+            <div class="card-body">
+              <div class="card-cat">${catName}</div>
+              <h3 class="card-title">${p.name || ""}</h3>
+              <p class="card-desc">${p.description || ""}</p>
+              <div class="card-footer">
+                <span class="price">${Number(p.price || 0).toFixed(3)} ر.ع</span>
+                <button class="add-btn" data-id="${p.id}">+ للسلة</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".add-btn").forEach((btn) => {
+        btn.onclick = () => addToCart(btn.dataset.id);
+      });
+    }
+
+    function addToCart(id) {
+      const p = products.find((x) => x.id === id);
+      if (!p) return;
+      const item = cart.find((x) => x.id === id);
+      if (item) item.qty += 1;
+      else cart.push({ id: p.id, name: p.name, price: Number(p.price || 0), qty: 1 });
+      saveCart();
+    }
+
+    function saveCart() {
+      localStorage.setItem("zumuruda_cart", JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((s, i) => s + i.qty, 0);
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      document.getElementById("cartCount").textContent = `(${count})`;
+      document.getElementById("cartMiniTotal").textContent = `${total.toFixed(3)} ر.ع`;
+      document.getElementById("cartTotal").textContent = `${total.toFixed(3)} ر.ع`;
+
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<p style="text-align:center;color:#6b7280;">السلة فارغة حالياً</p>`;
+        return;
+      }
+      box.innerHTML = cart.map((item) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:700;">${item.name}</div>
+            <div style="font-size:0.85rem;color:#be185d;">${item.price.toFixed(3)} ر.ع</div>
+          </div>
+          <div class="qty-box">
+            <button class="qty-btn" data-act="dec" data-id="${item.id}">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" data-act="inc" data-id="${item.id}">+</button>
+          </div>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".qty-btn").forEach((b) => {
+        b.onclick = () => {
+          const item = cart.find((x) => x.id === b.dataset.id);
+          if (!item) return;
+          if (b.dataset.act === "inc") item.qty += 1;
+          else item.qty -= 1;
+          cart = cart.filter((x) => x.qty > 0);
+          saveCart();
+        };
+      });
+    }
+
+    document.getElementById("openCartBtn").onclick = () => document.getElementById("cartModal").classList.add("open");
+    document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartModal").classList.remove("open");
+
+    document.getElementById("sendOrderBtn").onclick = () => {
+      if (!cart.length) return alert("السلة فارغة!");
+      const name = document.getElementById("custName").value.trim() || "غير محدد";
+      const addr = document.getElementById("custAddress").value.trim() || "غير محدد";
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      let msg = `السلام عليكم، طلب جديد من ${settings.storeName}:\n\n`;
+      cart.forEach((i, idx) => {
+        msg += `${idx + 1}. ${i.name} × ${i.qty} = ${(i.price * i.qty).toFixed(3)} ر.ع\n`;
+      });
+      msg += `\nالإجمالي: ${total.toFixed(3)} ر.ع\nالاسم: ${name}\nالعنوان/ملاحظات: ${addr}`;
+      const phone = String(settings.whatsapp || "").replace(/\D/g, "");
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+    };
+
+    renderCats();
+    updateCartUI();
+  </script>
+</body>
+</html>
