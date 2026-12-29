@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة تحكم متجر زمردة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pink-50: #fff1f5;
+      --pink-100: #ffe4ec;
+      --pink-200: #fecdd8;
+      --pink-600: #db2777;
+      --pink-700: #be185d;
+      --text: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body { margin: 0; background: var(--pink-50); color: var(--text); padding: 14px; }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 20px rgba(219, 39, 119, 0.08);
+      border: 1px solid var(--pink-100);
+    }
+    h1, h2 { margin-top: 0; color: var(--pink-700); }
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      margin-bottom: 10px;
+    }
+    .status.err { background: #fee2e2; color: #991b1b; }
+    label { display: block; font-weight: 700; margin: 8px 0 4px; font-size: 0.9rem; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--pink-200);
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .btn {
+      background: var(--pink-600);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .btn-sec { background: #6b7280; }
+    .btn-del { background: #dc2626; padding: 6px 12px; font-size: 0.82rem; margin-top: 0; }
+    .prod-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--pink-100);
+    }
+    .prod-row img { width: 58px; height: 58px; border-radius: 10px; object-fit: cover; background: var(--pink-50); }
+    .prod-info { flex: 1; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    #loginBox { max-width: 400px; margin: 60px auto; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div id="loginBox" class="card">
+    <h1>لوحة تحكم زمردة</h1>
+    <p>أدخلي كلمة المرور (الافتراضية: 1234)</p>
+    <input type="password" id="passInput" placeholder="كلمة المرور" />
+    <button class="btn" id="loginBtn" style="width:100%;">دخول</button>
+  </div>
+
+  <div id="adminApp" class="wrap hidden">
+    <div class="card">
+      <div id="connStatus" class="status">متصل بـ zumuruda-store</div>
+      <h1>إدارة متجر زمردة</h1>
+      <p style="margin:0;color:#6b7280;font-size:0.9rem;">أي إضافة أو تعديل هنا يظهر فوراً في موقع الزبائن.</p>
+    </div>
+
+    <div class="card">
+      <h2>إضافة / تعديل منتج</h2>
+      <input type="hidden" id="editId" />
+      <div class="grid-2">
+        <div>
+          <label>اسم المنتج</label>
+          <input type="text" id="pName" placeholder="مثال: توزيعات مواليد" />
+        </div>
+        <div>
+          <label>السعر (ر.ع)</label>
+          <input type="number" step="0.001" id="pPrice" placeholder="مثال: 1.500" />
+        </div>
+      </div>
+      <label>الكتالوج</label>
+      <select id="pCatalog"></select>
+      <label>وصف مختصر</label>
+      <textarea id="pDesc" rows="2" placeholder="وصف المنتج..."></textarea>
+      <label>رابط الصورة المباشر (اختياري)</label>
+      <input type="text" id="pImageUrl" placeholder="https://..." />
+      <label>أو اختاري صورة من الهاتف (تُضغط تلقائياً)</label>
+      <input type="file" id="pImageFile" accept="image/*" />
+      <button class="btn" id="saveProductBtn">حفظ المنتج</button>
+      <button class="btn btn-sec hidden" id="cancelEditBtn">إلغاء التعديل</button>
+    </div>
+
+    <div class="card">
+      <h2>المنتجات الحالية (<span id="prodCount">0</span>)</h2>
+      <div id="productsList"></div>
+    </div>
+
+    <div class="card">
+      <h2>إعدادات المتجر وأسماء الكتالوجات الـ 10</h2>
+      <div class="grid-2">
+        <div>
+          <label>اسم المتجر</label>
+          <input type="text" id="sName" />
+        </div>
+        <div>
+          <label>رقم الواتساب (مع رمز الدولة بدون +)</label>
+          <input type="text" id="sWa" placeholder="9689XXXXXXX" />
+        </div>
+      </div>
+      <label>الوصف الترحيبي</label>
+      <input type="text" id="sDesc" />
+      <label>تغيير كلمة مرور لوحة التحكم</label>
+      <input type="text" id="sPass" placeholder="1234" />
+      <label>أسماء الكتالوجات (1 إلى 10)</label>
+      <div id="catalogInputs" class="grid-2"></div>
+      <button class="btn" id="saveSettingsBtn">حفظ الإعدادات</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, collection, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdoApKZCKQrxe0E_hZFN_LF1OyFzxP8AU",
+      authDomain: "zumuruda-store.firebaseapp.com",
+      projectId: "zumuruda-store",
+      storageBucket: "zumuruda-store.firebasestorage.app",
+      messagingSenderId: "349929658620",
+      appId: "1:349929658620:web:52dada8309c442be709f79",
+      measurementId: "G-WHC9D4NS0T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let settings = {
+      storeName: "متجر زمردة",
+      storeDesc: "أهلاً بكم في متجر زمردة — اطلب الآن عبر الواتساب",
+      whatsapp: "96800000000",
+      adminPass: "1234",
+      catalogs: [
+        "كتالوج 1", "كتالوج 2", "كتالوج 3", "كتالوج 4", "كتالوج 5",
+        "كتالوج 6", "كتالوج 7", "كتالوج 8", "كتالوج 9", "كتالوج 10"
+      ]
+    };
+
+    let products = [];
+
+    function setStatus(msg, isErr = false) {
+      const el = document.getElementById("connStatus");
+      el.textContent = msg;
+      el.className = "status" + (isErr ? " err" : "");
+    }
+
+    document.getElementById("loginBtn").onclick = () => {
+      const val = document.getElementById("passInput").value.trim();
+      if (val === (settings.adminPass || "1234")) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("adminApp").classList.remove("hidden");
+      } else {
+        alert("كلمة المرور غير صحيحة");
+      }
+    };
+
+    onSnapshot(doc(db, "settings", "store"), (snap) => {
+      if (snap.exists()) {
+        settings = { ...settings, ...snap.data() };
+      }
+      renderSettings();
+      setStatus("متصل بـ zumuruda-store");
+    }, (err) => {
+      setStatus("خطأ صلاحيات Firestore Rules", true);
+    });
+
+    onSnapshot(collection(db, "products"), (snap) => {
+      products = [];
+      snap.forEach((d) => products.push({ id: d.id, ...d.data() }));
+      renderProducts();
+    }, (err) => {
+      setStatus("تعذر قراءة المنتجات - تحققي من Rules", true);
+    });
+
+    function renderSettings() {
+      document.getElementById("sName").value = settings.storeName || "";
+      document.getElementById("sDesc").value = settings.storeDesc || "";
+      document.getElementById("sWa").value = settings.whatsapp || "";
+      document.getElementById("sPass").value = settings.adminPass || "1234";
+
+      const sel = document.getElementById("pCatalog");
+      const cur = sel.value || "1";
+      sel.innerHTML = settings.catalogs.map((c, i) => `<option value="${i + 1}">${c}</option>`).join("");
+      sel.value = cur;
+
+      const box = document.getElementById("catalogInputs");
+      box.innerHTML = settings.catalogs.map((c, i) =>
+        `<input type="text" class="cat-input" data-i="${i}" value="${c}" placeholder="كتالوج ${i + 1}" />`
+      ).join("");
+    }
+
+    function renderProducts() {
+      document.getElementById("prodCount").textContent = products.length;
+      const list = document.getElementById("productsList");
+      if (!products.length) {
+        list.innerHTML = `<p style="color:#6b7280;">لا توجد منتجات مضافة بعد.</p>`;
+        return;
+      }
+      list.innerHTML = products.map((p) => {
+        const catName = settings.catalogs[(Number(p.catalog) || 1) - 1] || `كتالوج ${p.catalog}`;
+        return `
+          <div class="prod-row">
+            <img src="${p.image || 'https://via.placeholder.com/100/ffe4ec/be185d?text=Z'}" />
+            <div class="prod-info">
+              <div style="font-weight:700;">${p.name}</div>
+              <div style="font-size:0.85rem;color:#be185d;">${Number(p.price || 0).toFixed(3)} ر.ع • ${catName}</div>
+            </div>
+            <button class="btn" style="margin:0;padding:6px 12px;font-size:0.82rem;" data-edit="${p.id}">تعديل</button>
+            <button class="btn btn-del" data-del="${p.id}">حذف</button>
+          </div>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-del]").forEach((b) => {
+        b.onclick = async () => {
+          if (confirm("حذف هذا المنتج؟")) {
+            await deleteDoc(doc(db, "products", b.dataset.del));
+          }
+        };
+      });
+
+      list.querySelectorAll("[data-edit]").forEach((b) => {
+        b.onclick = () => {
+          const p = products.find((x) => x.id === b.dataset.edit);
+          if (!p) return;
+          document.getElementById("editId").value = p.id;
+          document.getElementById("pName").value = p.name || "";
+          document.getElementById("pPrice").value = p.price || "";
+          document.getElementById("pCatalog").value = p.catalog || "1";
+          document.getElementById("pDesc").value = p.description || "";
+          document.getElementById("pImageUrl").value = p.image || "";
+          document.getElementById("cancelEditBtn").classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+      });
+    }
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxW = 550;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("saveProductBtn").onclick = async () => {
+      const name = document.getElementById("pName").value.trim();
+      const price = Number(document.getElementById("pPrice").value || 0);
+      const catalog = document.getElementById("pCatalog").value;
+      const description = document.getElementById("pDesc").value.trim();
+      let image = document.getElementById("pImageUrl").value.trim();
+      const file = document.getElementById("pImageFile").files[0];
+
+      if (!name) return alert("يرجى كتابة اسم المنتج");
+      if (file) image = await compressImage(file);
+
+      const payload = { name, price, catalog, description, image };
+      const editId = document.getElementById("editId").value;
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "products", editId), payload);
+        } else {
+          await addDoc(collection(db, "products"), payload);
+        }
+        resetForm();
+        alert("تم الحفظ بنجاح!");
+      } catch (e) {
+        alert("فشل الحفظ: تأكدي من تفعيل القراءة والكتابة في Firestore Rules");
+      }
+    };
+
+    function resetForm() {
+      document.getElementById("editId").value = "";
+      document.getElementById("pName").value = "";
+      document.getElementById("pPrice").value = "";
+      document.getElementById("pDesc").value = "";
+      document.getElementById("pImageUrl").value = "";
+      document.getElementById("pImageFile").value = "";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    document.getElementById("cancelEditBtn").onclick = resetForm;
+
+    document.getElementById("saveSettingsBtn").onclick = async () => {
+      const catalogs = Array.from(document.querySelectorAll(".cat-input")).map((el, i) => el.value.trim() || `كتالوج ${i + 1}`);
+      const payload = {
+        storeName: document.getElementById("sName").value.trim() || "متجر زمردة",
+        storeDesc: document.getElementById("sDesc").value.trim(),
+        whatsapp: document.getElementById("sWa").value.trim(),
+        adminPass: document.getElementById("sPass").value.trim() || "1234",
+        catalogs
+      };
+      try {
+        await setDoc(doc(db, "settings", "store"), payload);
+        alert("تم حفظ الإعدادات بنجاح!");
+      } catch (e) {
+        alert("فشل حفظ الإعدادات: تحققي من Firestore Rules");
+      }
+    };
+  </script>
+</body>
+</html>
